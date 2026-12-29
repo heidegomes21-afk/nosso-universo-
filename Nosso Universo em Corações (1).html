@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Nosso Universo em Corações ✨</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE (100% OFFLINE — SEM CDNs EXTERNOS)
+       ========================================================================= */
+    :root {
+      --bg-night: #080514;
+      --bg-indigo: #130b29;
+      --bg-plum: #270e28;
+      --surface: rgba(26, 13, 40, 0.72);
+      --surface-strong: rgba(18, 10, 32, 0.88);
+      --border-rose: rgba(244, 168, 212, 0.25);
+      --border-gold: rgba(252, 211, 77, 0.36);
+      --text-main: #fdf2f8;
+      --text-muted: rgba(252, 231, 243, 0.74);
+      --text-soft: rgba(252, 231, 243, 0.52);
+      --rose: #f472b6;
+      --rose-deep: #db2777;
+      --gold: #fcd34d;
+      --cyan: #67e8f9;
+      --emerald: #6ee7b7;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(157, 23, 77, 0.32) 0%, transparent 42%),
+        radial-gradient(circle at 82% 22%, rgba(76, 29, 149, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(14, 116, 144, 0.22) 0%, transparent 50%),
+        linear-gradient(180deg, #0b0618 0%, #140a26 52%, #070511 100%);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Fundo estrelado leve em Canvas */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Camada de partículas (corações e estrelas) */
+    #particles-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Container principal */
+    .container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+
+    /* =========================================================================
+       2. CABEÇALHO ROMÂNTICO
+       ========================================================================= */
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(244, 114, 182, 0.14);
+      border: 1px solid rgba(244, 168, 212, 0.3);
+      color: #fbcfe8;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    .badge-cosmic {
+      background: rgba(252, 211, 77, 0.14);
+      border-color: rgba(252, 211, 77, 0.36);
+      color: #fef08a;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(2.1rem, 7vw, 3.6rem);
+      line-height: 1.15;
+      background: linear-gradient(90deg, #fbcfe8 0%, #f9a8d4 45%, #fde68a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 6px 24px rgba(236, 72, 153, 0.25);
+    }
+
+    .hero-subtitle {
+      margin: 12px auto 0;
+      max-width: 620px;
+      font-size: 0.96rem;
+      color: var(--text-muted);
+    }
+
+    .hero-subtitle strong {
+      color: #fde68a;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       3. PAINEL DE SENHA & PROGRESSO
+       ========================================================================= */
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(44, 16, 46, 0.72), rgba(15, 10, 30, 0.86));
+      border: 1px solid var(--border-rose);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .password-panel {
+      max-width: 720px;
+      margin: 0 auto 34px;
+    }
+
+    .password-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.05rem;
+      pointer-events: none;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 14px 16px 14px 44px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(244, 168, 212, 0.34);
+      background: rgba(8, 5, 18, 0.62);
+      color: #ffffff;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .text-input::placeholder {
+      color: rgba(252, 231, 243, 0.45);
+    }
+
+    .text-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(252, 211, 77, 0.2);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 22px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #ec4899 0%, #db2777 52%, #f59e0b 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(219, 39, 119, 0.35);
+      transition: transform 0.18s ease, filter 0.2s ease;
+      min-height: 48px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(244, 168, 212, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+      min-height: 44px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .feedback-msg {
+      min-height: 24px;
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: opacity 0.25s ease;
+    }
+
+    .feedback-msg.ok {
+      color: var(--emerald);
+    }
+
+    .feedback-msg.err {
+      color: #fda4af;
+    }
+
+    .feedback-msg.info {
+      color: var(--gold);
+    }
+
+    /* Barra de progresso */
+    .progress-block {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .progress-pct {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(244, 168, 212, 0.22);
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #ec4899 0%, #f472b6 55%, #fcd34d 100%);
+      box-shadow: 0 0 12px rgba(244, 114, 182, 0.7);
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .discovered-wrap {
+      margin-top: 14px;
+    }
+
+    .discovered-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    .discovered-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 26px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.24), rgba(245, 158, 11, 0.18));
+      border: 1px solid rgba(244, 168, 212, 0.35);
+      color: #fce7f3;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .empty-hint {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      font-style: italic;
+    }
+
+    /* =========================================================================
+       4. GRADE DOS 10 CORAÇÕES (COMPATÍVEL COM iOS SAFARI E ANDROID CHROME)
+       ========================================================================= */
+    .hearts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 14px;
+      margin-bottom: 44px;
+    }
+
+    .heart-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .heart-btn {
+      position: relative;
+      width: 100%;
+      max-width: 215px;
+      aspect-ratio: 200 / 186;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      outline: none;
+    }
+
+    .heart-btn:hover {
+      transform: translateY(-4px) scale(1.03);
+    }
+
+    .heart-btn:active {
+      transform: scale(0.96);
+    }
+
+    .heart-btn.cosmic-size {
+      max-width: 340px;
+    }
+
+    /* Máscara de coração via data URI SVG (à prova de falhas no Safari/Chrome) */
+    .heart-mask {
+      position: absolute;
+      inset: 3.5%;
+      background: radial-gradient(circle at 35% 28%, #471234 0%, #1c0922 72%, #0e0618 100%);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 186'%3E%3Cpath fill='black' d='M100 176 C96 172 10 120 10 58 C10 24 37 6 66 6 C84 6 95 16 100 28 C105 16 116 6 134 6 C163 6 190 24 190 58 C190 120 104 172 100 176 Z'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 186'%3E%3Cpath fill='black' d='M100 176 C96 172 10 120 10 58 C10 24 37 6 66 6 C84 6 95 16 100 28 C105 16 116 6 134 6 C163 6 190 24 190 58 C190 120 104 172 100 176 Z'/%3E%3C/svg%3E");
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      overflow: hidden;
+    }
+
+    .heart-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: opacity 0.9s ease, filter 0.95s ease, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Fallback quando a foto ainda não está na pasta */
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, #4a153a 0%, #1b0a24 80%);
+      color: #fbcfe8;
+    }
+
+    .photo-fallback.visible {
+      display: flex;
+    }
+
+    .photo-fallback-icon {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+
+    .photo-fallback-name {
+      font-size: 0.68rem;
+      word-break: break-all;
+      color: rgba(252, 231, 243, 0.78);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 4px 8px;
+      border-radius: 8px;
+      max-width: 82%;
+    }
+
+    /* Estados visuais da foto */
+    .state-locked .heart-photo {
+      opacity: 0;
+      filter: blur(22px) brightness(0.2);
+      transform: scale(1.16);
+    }
+
+    .state-unlocked .heart-photo {
+      opacity: 0.62;
+      filter: blur(16px) brightness(0.58) saturate(1.2);
+      transform: scale(1.08);
+    }
+
+    .state-revealed .heart-photo {
+      opacity: 1;
+      filter: blur(0) brightness(1) saturate(1.04);
+      transform: scale(1);
+    }
+
+    /* Véu mágico / cadeado */
+    .magic-veil {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px 20px;
+      pointer-events: none;
+      transition: opacity 0.85s ease, transform 0.85s ease;
+    }
+
+    .state-locked .magic-veil {
+      background: radial-gradient(circle at 50% 38%, rgba(190, 24, 93, 0.34), rgba(14, 6, 24, 0.92) 78%);
+      opacity: 1;
+    }
+
+    .state-unlocked .magic-veil {
+      background: radial-gradient(circle at 50% 42%, rgba(252, 211, 77, 0.42), rgba(236, 72, 153, 0.46) 56%, rgba(18, 8, 34, 0.74) 100%);
+      opacity: 1;
+      animation: veilShimmer 2.4s ease-in-out infinite;
+    }
+
+    .state-revealed .magic-veil {
+      opacity: 0;
+      transform: scale(1.15);
+    }
+
+    .veil-icon {
+      font-size: 1.85rem;
+      line-height: 1;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    .state-unlocked .veil-icon {
+      animation: floatGentle 1.8s ease-in-out infinite;
+    }
+
+    .veil-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    .veil-sub {
+      font-size: 0.68rem;
+      color: rgba(253, 242, 248, 0.8);
+      margin-top: 3px;
+    }
+
+    /* Borda SVG brilhante sobre o coração */
+    .heart-outline {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .heart-outline path {
+      fill: none;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.35s ease, filter 0.35s ease;
+    }
+
+    .state-locked .heart-outline path {
+      stroke: url(#grad-locked);
+      filter: drop-shadow(0 0 6px rgba(244, 114, 182, 0.4));
+    }
+
+    .state-unlocked .heart-outline path {
+      stroke: url(#grad-unlocked);
+      stroke-width: 5.5;
+      filter: drop-shadow(0 0 12px rgba(252, 211, 77, 0.8));
+      animation: glowPulse 1.9s ease-in-out infinite;
+    }
+
+    .state-revealed .heart-outline path {
+      stroke: url(#grad-revealed);
+      filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.65));
+    }
+
+    .cosmic-heart .heart-outline path {
+      stroke: url(#grad-cosmic);
+      stroke-width: 5.2;
+      filter: drop-shadow(0 0 14px rgba(103, 232, 249, 0.65));
+    }
+
+    .heart-caption {
+      margin-top: 8px;
+      text-align: center;
+      min-height: 26px;
+    }
+
+    .caption-locked {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .caption-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .caption-pill.unlocked {
+      background: rgba(252, 211, 77, 0.18);
+      border: 1px solid rgba(252, 211, 77, 0.45);
+      color: #fef08a;
+    }
+
+    .caption-pill.revealed {
+      background: rgba(244, 114, 182, 0.2);
+      border: 1px solid rgba(244, 168, 212, 0.42);
+      color: #fce7f3;
+    }
+
+    /* =========================================================================
+       5. SEÇÃO BÔNUS — CÉU ESTRELADO DA NASA (29/09/2025)
+       ========================================================================= */
+    .bonus-panel {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(22, 16, 52, 0.82), rgba(10, 12, 30, 0.92));
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 16px 46px rgba(0, 0, 0, 0.52), 0 0 36px rgba(252, 211, 77, 0.12);
+      margin-bottom: 36px;
+    }
+
+    .bonus-title {
+      margin: 4px 0 8px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 5vw, 2.3rem);
+      background: linear-gradient(90deg, #fef08a 0%, #ffffff 50%, #a5f3fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .bonus-subtitle {
+      margin: 0 auto 22px;
+      max-width: 600px;
+      font-size: 0.94rem;
+      color: rgba(254, 243, 199, 0.85);
+    }
+
+    .bonus-heart-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 18px 0 24px;
+    }
+
+    .bonus-story {
+      display: none;
+      max-width: 680px;
+      margin: 0 auto;
+      text-align: left;
+      background: rgba(6, 8, 22, 0.62);
+      border: 1px solid rgba(103, 232, 249, 0.25);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .bonus-story.visible {
+      display: block;
+      animation: fadeUp 0.55s ease;
+    }
+
+    .bonus-story-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .bonus-story h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      color: #fef08a;
+    }
+
+    .bonus-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(103, 232, 249, 0.14);
+      border: 1px solid rgba(103, 232, 249, 0.34);
+      color: #a5f3fc;
+    }
+
+    .bonus-story p {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .bonus-story strong {
+      color: #a7f3d0;
+    }
+
+    .bonus-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .nasa-status-note {
+      font-size: 0.78rem;
+      color: rgba(253, 230, 138, 0.8);
+      margin-top: 8px;
+    }
+
+    /* =========================================================================
+       6. RODAPÉ & MODAIS (SENHA, REINÍCIO, LIGHTBOX)
+       ========================================================================= */
+    .footer {
+      text-align: center;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .footer-text {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+
+    .btn-link-subtle {
+      background: none;
+      border: none;
+      color: rgba(249, 168, 212, 0.58);
+      font-family: inherit;
+      font-size: 0.8rem;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+      padding: 8px 12px;
+    }
+
+    .btn-link-subtle:hover {
+      color: #fbcfe8;
+    }
+
+    /* Overlay de modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(4, 2, 12, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      text-align: center;
+      animation: fadeUp 0.28s ease;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .modal-title {
+      margin: 8px 0 6px;
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      color: #fce7f3;
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .modal-actions > button {
+      flex: 1;
+    }
+
+    /* Lightbox em tela cheia */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background: rgba(4, 2, 10, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .lightbox-backdrop.open {
+      display: flex;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 75;
+    }
+
+    .lightbox-inner {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-badge {
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(236, 72, 153, 0.22);
+      border: 1px solid rgba(244, 168, 212, 0.42);
+      color: #fce7f3;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .lightbox-heart-frame {
+      position: relative;
+      width: min(86vw, 430px);
+      aspect-ratio: 200 / 186;
+    }
+
+    .lightbox-heart-frame .heart-mask {
+      inset: 2%;
+    }
+
+    .lightbox-full-img {
+      max-width: 92vw;
+      max-height: 68vh;
+      border-radius: 18px;
+      border: 1px solid rgba(244, 168, 212, 0.35);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      object-fit: contain;
+    }
+
+    .lightbox-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       7. ANIMAÇÕES & RESPONSIVIDADE
+       ========================================================================= */
+    @keyframes veilShimmer {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.22); }
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(252, 211, 77, 0.6)); }
+      50% { filter: drop-shadow(0 0 18px rgba(244, 114, 182, 0.95)); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes particleFly {
+      0% {
+        transform: translate(0, 0) scale(0.45) rotate(0deg);
+        opacity: 1;
+      }
+      75% {
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(var(--sc)) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    .shake {
+      animation: shake 0.42s ease-in-out;
+    }
+
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      animation: particleFly var(--dur) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    @media (min-width: 600px) {
+      .container {
+        padding: 40px 24px 56px;
+      }
+      .password-form {
+        flex-direction: row;
+        align-items: stretch;
+      }
+      .hearts-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 26px 20px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .hearts-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 28px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Gradientes globais para as bordas SVG dos corações -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="grad-locked" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f472b6" stop-opacity="0.72" />
+        <stop offset="100%" stop-color="#a855f7" stop-opacity="0.58" />
+      </linearGradient>
+      <linearGradient id="grad-unlocked" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fde68a" />
+        <stop offset="50%" stop-color="#f472b6" />
+        <stop offset="100%" stop-color="#fbbf24" />
+      </linearGradient>
+      <linearGradient id="grad-revealed" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbcfe8" />
+        <stop offset="50%" stop-color="#ec4899" />
+        <stop offset="100%" stop-color="#fde68a" />
+      </linearGradient>
+      <linearGradient id="grad-cosmic" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fef08a" />
+        <stop offset="48%" stop-color="#34d399" />
+        <stop offset="100%" stop-color="#67e8f9" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Fundo de estrelas -->
+  <canvas id="starfield"></canvas>
+
+  <!-- Camada de partículas -->
+  <div id="particles-layer"></div>
+
+  <main class="container">
+    <!-- Cabeçalho -->
+    <header class="hero">
+      <div class="badge">✨ Memórias guardadas sob as estrelas ✨</div>
+      <h1 class="hero-title">Nosso Universo em Corações</h1>
+      <p class="hero-subtitle">
+        Cada coração guarda uma foto nossa. Digite uma das <strong>10 palavras-senha</strong> para desbloquear e depois <strong>toque no coração</strong> para revelar a lembrança escondida.
+      </p>
+    </header>
+
+    <!-- Painel de Senha e Progresso -->
+    <section class="glass-panel password-panel" aria-label="Desbloquear corações">
+      <form id="main-password-form" class="password-form">
+        <div class="input-wrap">
+          <span class="input-icon">🔑</span>
+          <input
+            id="main-password-input"
+            class="text-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Digite uma palavra-senha secreta..."
+          />
+        </div>
+        <button type="submit" class="btn-primary">
+          <span>Desbloquear</span>
+          <span>💖</span>
+        </button>
+      </form>
+
+      <div id="main-feedback" class="feedback-msg" role="status" aria-live="polite"></div>
+
+      <div class="progress-block">
+        <div class="progress-header">
+          <span id="progress-text">💝 0 / 10 corações desbloqueados</span>
+          <span id="progress-percent" class="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="discovered-wrap">
+          <p class="discovered-label">Palavras descobertas:</p>
+          <div id="discovered-chips" class="discovered-chips">
+            <span class="empty-hint">Nenhuma palavra descoberta ainda... digite acima ou toque em um coração!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grade dos 10 Corações -->
+    <section aria-label="Galeria dos 10 Corações">
+      <div id="hearts-grid" class="hearts-grid"></div>
+    </section>
+
+    <!-- Seção Bônus: O Céu de 29/09/2025 (100% Offline) -->
+    <section id="bonus-section" class="bonus-panel" aria-label="Figura Bônus da NASA">
+      <div class="badge badge-cosmic">🌌 Figura Bônus • NASA APOD ☄️</div>
+      <h2 class="bonus-title">Figura Bônus: O Céu de 29/09/2025</h2>
+      <p id="bonus-subtitle" class="bonus-subtitle">
+        Desbloqueie todos os 10 corações acima para liberar o céu estrelado oficial deste dia especial.
+      </p>
+
+      <div id="bonus-heart-wrap" class="bonus-heart-wrap"></div>
+
+      <div id="bonus-story" class="bonus-story">
+        <div class="bonus-story-head">
+          <h3>Two Camera Comets in One Sky</h3>
+          <span class="bonus-tag">29/09/2025 • Luc Perrot (TWAN)</span>
+        </div>
+        <p>
+          Na noite de <strong>29 de setembro de 2025</strong>, a Foto Astronômica do Dia da NASA (APOD) eternizou um encontro raríssimo no firmamento: dois cometas brilhando em verde sob o mesmo céu, fotografados a partir da Ilha da Reunião.
+        </p>
+        <p>
+          À direita, o cometa <strong>C/2025 R2 (SWAN)</strong> risca o céu com sua longa cauda iônica apontando para o alto à esquerda; mais abaixo à esquerda, o discreto <strong>C/2025 K1 (ATLAS)</strong> acompanha o mesmo alinhamento. Dois viajantes de origens diferentes coincidindo, por um instante único, sob o mesmo olhar.
+        </p>
+        <div class="bonus-actions">
+          <button id="try-online-nasa-btn" type="button" class="btn-secondary">
+            <span>🔭</span>
+            <span>Tentar carregar foto online da NASA</span>
+          </button>
+        </div>
+        <div id="nasa-status-note" class="nasa-status-note">
+          Exibindo recriação estelar em alta definição 100% offline (funciona sem internet).
+        </div>
+      </div>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="footer">
+      <p class="footer-text">Feito com carinho para guardar cada pedacinho da nossa história 💖</p>
+      <button id="open-reset-btn" type="button" class="btn-link-subtle">Bloquear tudo novamente</button>
+    </footer>
+  </main>
+
+  <!-- Modal Rápido de Senha (ao tocar em coração bloqueado) -->
+  <div id="password-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-heart-title">
+    <div class="glass-panel modal-box">
+      <button id="close-password-modal" type="button" class="modal-close" aria-label="Fechar">✕</button>
+      <div style="font-size:2rem;margin-top:4px;">🔒</div>
+      <h3 id="modal-heart-title" class="modal-title">Desbloquear Coração</h3>
+      <p class="modal-desc">Digite qualquer uma das nossas 10 palavras-senha para abrir o coração correspondente.</p>
+      <form id="modal-password-form">
+        <div class="input-wrap" style="margin-bottom:10px;">
+          <span class="input-icon">✨</span>
+          <input
+            id="modal-password-input"
+            class="text-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Digite a palavra-senha..."
+          />
+        </div>
+        <div id="modal-feedback" class="feedback-msg" style="margin-bottom:10px;"></div>
+        <button type="submit" class="btn-primary" style="width:100%;">Abrir Coração 💖</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação para Reiniciar (substitui confirm()) -->
+  <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="glass-panel modal-box">
+      <div style="font-size:2rem;margin-bottom:4px;">💫</div>
+      <h3 id="reset-modal-title" class="modal-title">Bloquear tudo novamente?</h3>
+      <p class="modal-desc">Todos os corações voltarão a ficar trancados para testar ou presentear do zero.</p>
+      <div class="modal-actions">
+        <button id="cancel-reset-btn" type="button" class="btn-secondary">Cancelar</button>
+        <button id="confirm-reset-btn" type="button" class="btn-primary">Bloquear tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox em Tela Cheia -->
+  <div id="lightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Visualização em tela cheia">
+    <button id="close-lightbox-btn" type="button" class="lightbox-close" aria-label="Fechar">✕</button>
+    <div class="lightbox-inner">
+      <div id="lightbox-badge" class="lightbox-badge">💖 Lembrança</div>
+      <div id="lightbox-media"></div>
+      <div class="lightbox-controls">
+        <button id="toggle-lightbox-mode" type="button" class="btn-secondary">
+          <span>🖼️</span>
+          <span id="toggle-lightbox-label">Ver Foto Completa</span>
+        </button>
+        <button id="lightbox-nasa-btn" type="button" class="btn-secondary" style="display:none;">
+          <span>🔭</span>
+          <span>Tentar carregar foto online da NASA</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CONFIGURAÇÃO EXATA DOS 10 CORAÇÕES (NOMES DO REPOSITÓRIO GITHUB)
+       ========================================================================= */
+    const HEART_DATA = [
+      { id: 0, file: './1000237742.jpg',          password: 'Amor' },
+      { id: 1, file: './IMG-20251024-WA0437.jpg', password: 'TE AMO' },
+      { id: 2, file: './IMG-20251229-WA0114.jpg', password: 'Princesa' },
+      { id: 3, file: './IMG-20251229-WA0115.jpg', password: 'Xuleca' },
+      { id: 4, file: './IMG-20260102-WA0078.jpg', password: 'Mateus Henrique' },
+      { id: 5, file: './IMG-20260115-WA0127.jpg', password: 'Parábola' },
+      { id: 6, file: './IMG-20260115-WA0124.jpg', password: 'Quiz' },
+      { id: 7, file: './IMG-20260122-WA0212.jpg', password: 'Xuleco' },
+      { id: 8, file: './IMG-20260130-WA0315.jpg', password: 'Desculpa' },
+      { id: 9, file: './IMG-20260308-WA0050.jpg', password: 'Confiança' }
+    ];
+
+    const STORAGE_KEY = 'nosso_universo_offline_v2';
+
+    // Normaliza texto: remove acentos, espaços extras e ignora maiúsculas/minúsculas
+    function normalizeText(value) {
+      return String(value || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    const PASSWORD_INDEX = new Map(
+      HEART_DATA.map((item) => [normalizeText(item.password), item.id])
+    );
+
+    /* =========================================================================
+       2. ESTADO PERSISTIDO NO LOCALSTORAGE
+       ========================================================================= */
+    function createInitialState() {
+      return {
+        statuses: HEART_DATA.map(() => 'locked'), // 'locked' | 'unlocked' | 'revealed'
+        bonusRevealed: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return createInitialState();
+        const parsed = JSON.parse(saved);
+        if (!parsed || !Array.isArray(parsed.statuses) || parsed.statuses.length !== HEART_DATA.length) {
+          return createInitialState();
+        }
+        return parsed;
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignora erro caso armazenamento esteja indisponível
+      }
+    }
+
+    let state = loadState();
+    let offlineSkyDataUrl = '';
+    let activeSkySrc = '';
+    let isUsingOnlineNasa = false;
+    let lightboxState = { src: '', title: '', mode: 'heart', isCosmic: false };
+
+    function getUnlockedCount() {
+      return state.statuses.filter((s) => s !== 'locked').length;
+    }
+
+    /* =========================================================================
+       3. FUNDO ESTRELADO OTIMIZADO EM CANVAS
+       ========================================================================= */
+    function initStarfield() {
+      const canvas = document.getElementById('starfield');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      let w = 0;
+      let h = 0;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(140, Math.max(55, Math.floor((w * h) / 9000)));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.5 + 0.35,
+          alpha: Math.random() * 0.6 + 0.2,
+          speed: Math.random() * 0.018 + 0.006,
+          phase: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.8 ? '#fde68a' : (Math.random() > 0.55 ? '#fbcfe8' : '#e0f2fe')
+        }));
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.phase += s.speed;
+          const a = s.alpha + Math.sin(s.phase) * 0.28;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.color;
+          ctx.globalAlpha = Math.max(0.08, Math.min(1, a));
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      animate();
+    }
+
+    /* =========================================================================
+       4. EXPLOSÃO DE PARTÍCULAS (CORAÇÕES E ESTRELAS)
+       ========================================================================= */
+    function spawnParticles(x, y, options) {
+      const opts = options || {};
+      const count = opts.count || 18;
+      const symbols = opts.symbols || ['💖', '✨', '💕', '⭐', '🌸'];
+      const layer = document.getElementById('particles-layer');
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'particle';
+        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.fontSize = (Math.random() * 13 + 12) + 'px';
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.55;
+        const dist = Math.random() * 105 + 42;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist - 34;
+
+        el.style.setProperty('--tx', tx.toFixed(1) + 'px');
+        el.style.setProperty('--ty', ty.toFixed(1) + 'px');
+        el.style.setProperty('--rot', ((Math.random() - 0.5) * 200).toFixed(0) + 'deg');
+        el.style.setProperty('--sc', (Math.random() * 0.65 + 0.7).toFixed(2));
+        el.style.setProperty('--dur', (Math.random() * 0.65 + 0.85).toFixed(2) + 's');
+
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1650);
+      }
+    }
+
+    function celebrateAllUnlocked() {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.45;
+      spawnParticles(cx, cy, { count: 36, symbols: ['🌌', '☄️', '✨', '💖', '⭐', '💛'] });
+      setTimeout(() => {
+        spawnParticles(cx * 0.45, cy * 0.8, { count: 20, symbols: ['✨', '💖', '⭐'] });
+        spawnParticles(cx * 1.55, cy * 0.8, { count: 20, symbols: ['☄️', '💛', '✨'] });
+      }, 280);
+    }
+
+    /* =========================================================================
+       5. GERAÇÃO DA IMAGEM DO CÉU DE 29/09/2025 EM ALTA RESOLUÇÃO (100% OFFLINE)
+       Recriação fiel de "Two Camera Comets in One Sky" (NASA APOD 29/09/2025)
+       ========================================================================= */
+    function generateOfflineNasaSky() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 900;
+      const ctx = canvas.getContext('2d');
+
+      // 1. Céu noturno profundo com gradiente cósmico
+      const skyGrad = ctx.createLinearGradient(0, 0, 1200, 900);
+      skyGrad.addColorStop(0, '#040714');
+      skyGrad.addColorStop(0.45, '#091126');
+      skyGrad.addColorStop(0.8, '#101830');
+      skyGrad.addColorStop(1, '#1c1828');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, 1200, 900);
+
+      // 2. Nebulosidade sutil diagonal (faixa estelar)
+      const nebGrad = ctx.createRadialGradient(540, 380, 60, 560, 420, 620);
+      nebGrad.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+      nebGrad.addColorStop(0.45, 'rgba(99, 102, 241, 0.06)');
+      nebGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = nebGrad;
+      ctx.fillRect(0, 0, 1200, 900);
+
+      // 3. Leve brilho crepuscular alaranjado na borda inferior direita
+      const duskGrad = ctx.createRadialGradient(1120, 890, 20, 1080, 860, 560);
+      duskGrad.addColorStop(0, 'rgba(251, 146, 60, 0.34)');
+      duskGrad.addColorStop(0.35, 'rgba(234, 88, 12, 0.16)');
+      duskGrad.addColorStop(0.7, 'rgba(124, 45, 18, 0.06)');
+      duskGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = duskGrad;
+      ctx.fillRect(0, 0, 1200, 900);
+
+      // Gerador determinístico para estrelas sempre bonitas e equilibradas
+      let seed = 20250929;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      }
+
+      // 4. Centenas de estrelas de diferentes brilhos e temperaturas de cor
+      const starColors = ['#ffffff', '#e0f2fe', '#bae6fd', '#fef3c7', '#fde68a', '#fbcfe8'];
+      for (let i = 0; i < 650; i++) {
+        const x = rand() * 1200;
+        const y = rand() * 900;
+        const mag = rand();
+        const r = mag > 0.96 ? (rand() * 2.1 + 1.5) : (mag > 0.78 ? (rand() * 1.2 + 0.7) : (rand() * 0.7 + 0.25));
+        const color = starColors[Math.floor(rand() * starColors.length)];
+        const alpha = mag > 0.92 ? 0.95 : (rand() * 0.65 + 0.18);
+
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.fill();
+
+        // Halo suave nas estrelas mais brilhantes
+        if (mag > 0.965) {
+          const halo = ctx.createRadialGradient(x, y, 0, x, y, r * 5.2);
+          halo.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+          halo.addColorStop(0.4, 'rgba(186, 230, 253, 0.18)');
+          halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = halo;
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.arc(x, y, r * 5.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Função para desenhar cada cometa com coma esverdeada e cauda iônica diagonal
+      function drawComet(cx, cy, angleRad, tailLength, tailSpread, comaRadius, intensity) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angleRad);
+
+        // Cauda difusa externa
+        const outerTail = ctx.createLinearGradient(0, 0, tailLength, 0);
+        outerTail.addColorStop(0, `rgba(110, 231, 183, ${0.42 * intensity})`);
+        outerTail.addColorStop(0.28, `rgba(103, 232, 249, ${0.22 * intensity})`);
+        outerTail.addColorStop(0.68, `rgba(56, 189, 248, ${0.08 * intensity})`);
+        outerTail.addColorStop(1, 'rgba(56, 189, 248, 0)');
+
+        ctx.beginPath();
+        ctx.moveTo(0, -comaRadius * 0.25);
+        ctx.lineTo(tailLength, -tailSpread);
+        ctx.lineTo(tailLength, tailSpread);
+        ctx.lineTo(0, comaRadius * 0.25);
+        ctx.closePath();
+        ctx.fillStyle = outerTail;
+        ctx.fill();
+
+        // Raio iônico fino e luminoso no centro da cauda
+        const ionBeam = ctx.createLinearGradient(0, 0, tailLength * 0.92, 0);
+        ionBeam.addColorStop(0, `rgba(236, 253, 245, ${0.85 * intensity})`);
+        ionBeam.addColorStop(0.25, `rgba(167, 243, 208, ${0.48 * intensity})`);
+        ionBeam.addColorStop(0.65, `rgba(103, 232, 249, ${0.16 * intensity})`);
+        ionBeam.addColorStop(1, 'rgba(103, 232, 249, 0)');
+
+        ctx.beginPath();
+        ctx.moveTo(0, -comaRadius * 0.09);
+        ctx.lineTo(tailLength * 0.92, -tailSpread * 0.22);
+        ctx.lineTo(tailLength * 0.92, tailSpread * 0.22);
+        ctx.lineTo(0, comaRadius * 0.09);
+        ctx.closePath();
+        ctx.fillStyle = ionBeam;
+        ctx.fill();
+
+        // Coma verde-turquesa difusa (carbono diatômico C2)
+        const comaGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, comaRadius * 2.7);
+        comaGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * intensity})`);
+        comaGrad.addColorStop(0.14, `rgba(209, 250, 229, ${0.9 * intensity})`);
+        comaGrad.addColorStop(0.34, `rgba(52, 211, 153, ${0.55 * intensity})`);
+        comaGrad.addColorStop(0.62, `rgba(16, 185, 129, ${0.18 * intensity})`);
+        comaGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
+        ctx.beginPath();
+        ctx.arc(0, 0, comaRadius * 2.7, 0, Math.PI * 2);
+        ctx.fillStyle = comaGrad;
+        ctx.fill();
+
+        // Núcleo brilhante
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(2.5, comaRadius * 0.22), 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = Math.min(1, 0.95 * intensity);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Ângulo apontando para o canto superior esquerdo (~ -142 graus)
+      const diagonalTopLeft = -2.48;
+
+      // 5. À direita (mais brilhante): Cometa C/2025 R2 (SWAN)
+      drawComet(835, 515, diagonalTopLeft, 590, 42, 30, 1.0);
+
+      // 6. Mais abaixo à esquerda (mais discreto): Cometa C/2025 K1 (ATLAS)
+      drawComet(375, 655, diagonalTopLeft - 0.03, 210, 18, 17, 0.68);
+
+      // 7. Assinatura discreta na base da imagem
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.72)';
+      ctx.font = '600 22px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('29/09/2025  •  C/2025 K1 (ATLAS)  &  C/2025 R2 (SWAN)', 600, 845);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    // Botão opcional para tentar carregar a foto oficial online da NASA
+    async function tryLoadOnlineNasaPhoto() {
+      const note = document.getElementById('nasa-status-note');
+      if (note) note.textContent = 'Buscando imagem oficial na API da NASA (29/09/2025)...';
+
+      try {
+        const res = await fetch('https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&date=2025-09-29');
+        if (!res.ok) throw new Error('NASA API indisponível');
+        const data = await res.json();
+        const url = data.hdurl || data.url;
+        if (!url || data.media_type !== 'image') throw new Error('Sem imagem');
+
+        await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = url;
+        });
+
+        activeSkySrc = url;
+        isUsingOnlineNasa = true;
+        if (note) note.textContent = '✨ Foto oficial da NASA carregada online com sucesso!';
+        renderBonusSection();
+
+        if (document.getElementById('lightbox').classList.contains('open') && lightboxState.isCosmic) {
+          lightboxState.src = activeSkySrc;
+          renderLightboxMedia();
+        }
+      } catch (err) {
+        if (note) {
+          note.textContent = 'Sem conexão ou limite da API da NASA atingido — mantendo a imagem em alta definição offline.';
+        }
+      }
+    }
+
+    /* =========================================================================
+       6. RENDERIZAÇÃO DOS CORAÇÕES, PROGRESSO E BÔNUS
+       ========================================================================= */
+    function getHeartOutlineSvg() {
+      return `
+        <svg class="heart-outline" viewBox="0 0 200 186" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M100 176 C96 172 10 120 10 58 C10 24 37 6 66 6 C84 6 95 16 100 28 C105 16 116 6 134 6 C163 6 190 24 190 58 C190 120 104 172 100 176 Z" />
+        </svg>
+      `;
+    }
+
+    function renderHeartsGrid() {
+      const grid = document.getElementById('hearts-grid');
+      grid.innerHTML = '';
+
+      HEART_DATA.forEach((item, index) => {
+        const status = state.statuses[index];
+        const card = document.createElement('div');
+        card.className = 'heart-card';
+        card.id = 'heart-card-' + index;
+
+        let veilHtml = '';
+        let captionHtml = '';
+
+        if (status === 'locked') {
+          veilHtml = `
+            <span class="veil-icon">🔒</span>
+            <span class="veil-title">Coração #${index + 1}</span>
+            <span class="veil-sub">Toque para digitar</span>
+          `;
+          captionHtml = `<span class="caption-locked">Bloqueado</span>`;
+        } else if (status === 'unlocked') {
+          veilHtml = `
+            <span class="veil-icon">✨</span>
+            <span class="veil-title">Toque para revelar ✨</span>
+            <span class="veil-sub">${item.password}</span>
+          `;
+          captionHtml = `<span class="caption-pill unlocked">✨ ${item.password}</span>`;
+        } else {
+          veilHtml = '';
+          captionHtml = `<span class="caption-pill revealed">💖 ${item.password}</span>`;
+        }
+
+        const cleanName = item.file.replace('./', '');
+
+        card.innerHTML = `
+          <button type="button" class="heart-btn state-${status}" data-id="${index}" aria-label="Coração ${index + 1}">
+            <div class="heart-mask">
+              <img
+                src="${item.file}"
+                alt="Foto ${index + 1} - ${item.password}"
+                class="heart-photo"
+                loading="lazy"
+                onerror="this.style.display='none';this.nextElementSibling.classList.add('visible');"
+              />
+              <div class="photo-fallback">
+                <span class="photo-fallback-icon">📷</span>
+                <span class="photo-fallback-name">${cleanName}</span>
+              </div>
+              <div class="magic-veil">${veilHtml}</div>
+            </div>
+            ${getHeartOutlineSvg()}
+          </button>
+          <div class="heart-caption">${captionHtml}</div>
+        `;
+
+        const btn = card.querySelector('.heart-btn');
+        btn.addEventListener('click', (e) => handleHeartClick(index, e));
+        grid.appendChild(card);
+      });
+    }
+
+    function renderProgress() {
+      const unlocked = getUnlockedCount();
+      const total = HEART_DATA.length;
+      const pct = Math.round((unlocked / total) * 100);
+
+      document.getElementById('progress-text').textContent = `💝 ${unlocked} / ${total} corações desbloqueados`;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+
+      const chipsEl = document.getElementById('discovered-chips');
+      const discovered = HEART_DATA.filter((_, idx) => state.statuses[idx] !== 'locked');
+
+      if (discovered.length === 0) {
+        chipsEl.innerHTML = `<span class="empty-hint">Nenhuma palavra descoberta ainda... digite acima ou toque em um coração!</span>`;
+      } else {
+        chipsEl.innerHTML = discovered
+          .map((item) => `<span class="chip">💖 ${item.password}</span>`)
+          .join('');
+      }
+    }
+
+    function renderBonusSection() {
+      const unlocked = getUnlockedCount();
+      const total = HEART_DATA.length;
+      const remaining = total - unlocked;
+      const allUnlocked = remaining === 0;
+
+      const subtitle = document.getElementById('bonus-subtitle');
+      const wrap = document.getElementById('bonus-heart-wrap');
+      const story = document.getElementById('bonus-story');
+
+      let bonusState = 'locked';
+      if (allUnlocked && !state.bonusRevealed) bonusState = 'unlocked';
+      if (allUnlocked && state.bonusRevealed) bonusState = 'revealed';
+
+      if (!allUnlocked) {
+        subtitle.innerHTML = `Faltam <strong style="color:#fde68a;">${remaining} ${remaining === 1 ? 'coração' : 'corações'}</strong> para liberar o céu estrelado de 29/09/2025.`;
+        story.classList.remove('visible');
+      } else if (!state.bonusRevealed) {
+        subtitle.innerHTML = `🎉 Todos os 10 corações foram desbloqueados! <strong style="color:#fde68a;">Toque no Coração Cósmico abaixo</strong> para revelar o céu de 29/09/2025.`;
+        story.classList.remove('visible');
+      } else {
+        subtitle.innerHTML = `✨ O céu estrelado de <strong>29/09/2025</strong> foi revelado! Toque no coração para ampliar em tela cheia.`;
+        story.classList.add('visible');
+      }
+
+      let veilHtml = '';
+      if (bonusState === 'locked') {
+        veilHtml = `
+          <span class="veil-icon" style="font-size:2.3rem;">🌌</span>
+          <span class="veil-title" style="font-size:0.9rem;">Coração Cósmico</span>
+          <span class="veil-sub">Faltam ${remaining} ${remaining === 1 ? 'coração' : 'corações'}</span>
+        `;
+      } else if (bonusState === 'unlocked') {
+        veilHtml = `
+          <span class="veil-icon" style="font-size:2.3rem;">☄️</span>
+          <span class="veil-title" style="font-size:0.92rem;">Toque para revelar ✨</span>
+          <span class="veil-sub">O Céu de 29/09/2025</span>
+        `;
+      }
+
+      wrap.innerHTML = `
+        <button type="button" id="bonus-heart-btn" class="heart-btn cosmic-size cosmic-heart state-${bonusState}" aria-label="Coração Cósmico 29/09/2025">
+          <div class="heart-mask">
+            <img src="${activeSkySrc}" alt="Céu estrelado de 29/09/2025 - Dois cometas" class="heart-photo" />
+            <div class="magic-veil">${veilHtml}</div>
+          </div>
+          ${getHeartOutlineSvg()}
+        </button>
+      `;
+
+      const bonusBtn = document.getElementById('bonus-heart-btn');
+      bonusBtn.addEventListener('click', () => {
+        if (bonusState === 'locked') {
+          bonusBtn.classList.add('shake');
+          setTimeout(() => bonusBtn.classList.remove('shake'), 450);
+          return;
+        }
+        if (bonusState === 'unlocked') {
+          state.bonusRevealed = true;
+          saveState();
+          const rect = bonusBtn.getBoundingClientRect();
+          spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, {
+            count: 32,
+            symbols: ['☄️', '✨', '🌌', '⭐', '💛', '💖']
+          });
+          renderBonusSection();
+        } else {
+          openLightbox(activeSkySrc, 'O Céu de 29/09/2025 — Dois Cometas no Céu', true);
+        }
+      });
+    }
+
+    function renderAll() {
+      renderHeartsGrid();
+      renderProgress();
+      renderBonusSection();
+    }
+
+    /* =========================================================================
+       7. LÓGICA DE SENHAS E INTERAÇÕES
+       ========================================================================= */
+    function setFeedback(el, msg, type) {
+      el.textContent = msg;
+      el.className = 'feedback-msg ' + (type || '');
+    }
+
+    function attemptUnlock(rawPassword) {
+      const normalized = normalizeText(rawPassword);
+      if (!normalized) {
+        return { ok: false, type: 'err', message: 'Digite uma palavra-senha para tentar abrir um coração 💌' };
+      }
+
+      if (!PASSWORD_INDEX.has(normalized)) {
+        return { ok: false, type: 'err', message: 'Hmm, essa palavra não abriu nenhum coração... tente outra! 💭' };
+      }
+
+      const targetId = PASSWORD_INDEX.get(normalized);
+      const item = HEART_DATA[targetId];
+
+      if (state.statuses[targetId] !== 'locked') {
+        return {
+          ok: false,
+          type: 'info',
+          message: `O coração "${item.password}" já está desbloqueado! Tente outra palavrinha nossa 💕`
+        };
+      }
+
+      state.statuses[targetId] = 'unlocked';
+      saveState();
+
+      const allDone = getUnlockedCount() === HEART_DATA.length;
+      renderAll();
+
+      // Rola suavemente até o coração recém-desbloqueado
+      const cardEl = document.getElementById('heart-card-' + targetId);
+      if (cardEl) {
+        setTimeout(() => {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+      }
+
+      if (allDone) {
+        celebrateAllUnlocked();
+      } else {
+        spawnParticles(window.innerWidth / 2, window.innerHeight * 0.35, {
+          count: 22,
+          symbols: ['💖', '✨', '🔑', '💛']
+        });
+      }
+
+      return {
+        ok: true,
+        type: 'ok',
+        message: allDone
+          ? `✨ "${item.password}" abriu o último coração! O Céu de 29/09/2025 foi liberado abaixo! 🌌`
+          : `💖 "${item.password}" desbloqueou o Coração #${targetId + 1}! Agora toque nele para revelar.`
+      };
+    }
+
+    function handleHeartClick(id, event) {
+      const status = state.statuses[id];
+      const item = HEART_DATA[id];
+
+      if (status === 'locked') {
+        openPasswordModal(id);
+        return;
+      }
+
+      if (status === 'unlocked') {
+        state.statuses[id] = 'revealed';
+        saveState();
+        const rect = event.currentTarget.getBoundingClientRect();
+        spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, {
+          count: 24,
+          symbols: ['💖', '✨', '💕', '🌸', '⭐']
+        });
+        renderHeartsGrid();
+        return;
+      }
+
+      openLightbox(item.file, item.password, false);
+    }
+
+    /* =========================================================================
+       8. MODAIS & LIGHTBOX
+       ========================================================================= */
+    const passwordModal = document.getElementById('password-modal');
+    const modalInput = document.getElementById('modal-password-input');
+    const modalFeedback = document.getElementById('modal-feedback');
+    const mainInput = document.getElementById('main-password-input');
+    const mainFeedback = document.getElementById('main-feedback');
+
+    function openPasswordModal(heartId) {
+      document.getElementById('modal-heart-title').textContent = `Coração #${heartId + 1}`;
+      modalInput.value = '';
+      setFeedback(modalFeedback, '', '');
+      passwordModal.classList.add('open');
+      setTimeout(() => modalInput.focus(), 60);
+    }
+
+    function closePasswordModal() {
+      passwordModal.classList.remove('open');
+    }
+
+    document.getElementById('close-password-modal').addEventListener('click', closePasswordModal);
+    passwordModal.addEventListener('click', (e) => {
+      if (e.target === passwordModal) closePasswordModal();
+    });
+
+    document.getElementById('modal-password-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const result = attemptUnlock(modalInput.value);
+      if (result.ok) {
+        setFeedback(mainFeedback, result.message, result.type);
+        closePasswordModal();
+      } else {
+        setFeedback(modalFeedback, result.message, result.type);
+        modalInput.classList.add('shake');
+        setTimeout(() => modalInput.classList.remove('shake'), 450);
+      }
+    });
+
+    document.getElementById('main-password-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const result = attemptUnlock(mainInput.value);
+      setFeedback(mainFeedback, result.message, result.type);
+      if (result.ok) {
+        mainInput.value = '';
+      } else {
+        mainInput.classList.add('shake');
+        setTimeout(() => mainInput.classList.remove('shake'), 450);
+      }
+    });
+
+    // Modal de reinício
+    const resetModal = document.getElementById('reset-modal');
+    document.getElementById('open-reset-btn').addEventListener('click', () => {
+      resetModal.classList.add('open');
+    });
+    document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+      resetModal.classList.remove('open');
+    });
+    document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+      state = createInitialState();
+      saveState();
+      renderAll();
+      setFeedback(mainFeedback, '', '');
+      resetModal.classList.remove('open');
+    });
+    resetModal.addEventListener('click', (e) => {
+      if (e.target === resetModal) resetModal.classList.remove('open');
+    });
+
+    // Lightbox em tela cheia
+    const lightbox = document.getElementById('lightbox');
+    const lightboxMedia = document.getElementById('lightbox-media');
+    const lightboxBadge = document.getElementById('lightbox-badge');
+    const toggleLightboxLabel = document.getElementById('toggle-lightbox-label');
+    const lightboxNasaBtn = document.getElementById('lightbox-nasa-btn');
+
+    function openLightbox(src, title, isCosmic) {
+      lightboxState = { src, title, mode: 'heart', isCosmic: !!isCosmic };
+      lightboxBadge.textContent = (isCosmic ? '🌌 ' : '💖 ') + title;
+      lightboxNasaBtn.style.display = isCosmic ? 'inline-flex' : 'none';
+      renderLightboxMedia();
+      lightbox.classList.add('open');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+    }
+
+    function renderLightboxMedia() {
+      if (lightboxState.mode === 'heart') {
+        toggleLightboxLabel.textContent = 'Ver Foto Completa';
+        lightboxMedia.innerHTML = `
+          <div class="lightbox-heart-frame state-revealed ${lightboxState.isCosmic ? 'cosmic-heart' : ''}">
+            <div class="heart-mask">
+              <img src="${lightboxState.src}" alt="${lightboxState.title}" class="heart-photo" />
+            </div>
+            ${getHeartOutlineSvg()}
+          </div>
+        `;
+      } else {
+        toggleLightboxLabel.textContent = 'Ver em Moldura de Coração';
+        lightboxMedia.innerHTML = `
+          <img src="${lightboxState.src}" alt="${lightboxState.title}" class="lightbox-full-img" />
+        `;
+      }
+    }
+
+    document.getElementById('toggle-lightbox-mode').addEventListener('click', () => {
+      lightboxState.mode = lightboxState.mode === 'heart' ? 'full' : 'heart';
+      renderLightboxMedia();
+    });
+    document.getElementById('close-lightbox-btn').addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.getElementById('try-online-nasa-btn').addEventListener('click', tryLoadOnlineNasaPhoto);
+    lightboxNasaBtn.addEventListener('click', tryLoadOnlineNasaPhoto);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePasswordModal();
+        closeLightbox();
+        resetModal.classList.remove('open');
+      }
+    });
+
+    /* =========================================================================
+       9. INICIALIZAÇÃO
+       ========================================================================= */
+    window.onload = function () {
+      offlineSkyDataUrl = generateOfflineNasaSky();
+      activeSkySrc = offlineSkyDataUrl;
+      initStarfield();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
