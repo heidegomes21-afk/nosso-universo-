@@ -1,0 +1,535 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nosso Universo em Corações ✨</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Great Vibes, Playfair Display & Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #0b0714;
+      --bg-wine: #250b1c;
+      --rose-soft: #f9a8d4;
+      --rose-glow: #ec4899;
+      --gold-soft: #fde68a;
+      --gold-glow: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Quicksand', sans-serif;
+      background: radial-gradient(circle at 20% 15%, #2a0d23 0%, #12091d 45%, #070510 100%);
+      color: #fdf2f8;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-serif-elegant {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Canvas de fundo estrelado */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Camada de partículas (corações e brilhos) */
+    #particles-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    /* Glassmorphism romântico */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(45, 16, 38, 0.65), rgba(15, 10, 28, 0.78));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(249, 168, 212, 0.22);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-cosmic {
+      background: linear-gradient(145deg, rgba(28, 18, 52, 0.78), rgba(12, 10, 26, 0.88));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.55), 0 0 35px rgba(245, 158, 11, 0.14);
+    }
+
+    /* Container do Coração com proporção perfeita */
+    .heart-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 1 / 0.94;
+      margin: 0 auto;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+      user-select: none;
+    }
+
+    .heart-wrapper:hover {
+      transform: translateY(-5px) scale(1.03);
+    }
+
+    .heart-wrapper:active {
+      transform: scale(0.97);
+    }
+
+    .heart-wrapper.cosmic-size {
+      max-width: 340px;
+    }
+
+    /* Recorte em formato de coração usando SVG clipPath */
+    .heart-clipped {
+      position: absolute;
+      inset: 4%;
+      clip-path: url(#heart-clip);
+      -webkit-clip-path: url(#heart-clip);
+      overflow: hidden;
+      background: radial-gradient(circle at 35% 30%, #4c1130, #1c0918 75%);
+    }
+
+    .heart-clipped img,
+    .heart-clipped canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: filter 1.1s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+    }
+
+    /* Estados da imagem dentro do coração */
+    .state-locked .heart-photo {
+      opacity: 0;
+      filter: blur(24px) brightness(0.2);
+      transform: scale(1.15);
+    }
+
+    .state-unlocked .heart-photo {
+      opacity: 0.72;
+      filter: blur(18px) brightness(0.55) saturate(1.2);
+      transform: scale(1.08);
+    }
+
+    .state-revealed .heart-photo {
+      opacity: 1;
+      filter: blur(0px) brightness(1) saturate(1.04);
+      transform: scale(1);
+    }
+
+    /* Névoa mágica / cortina cintilante */
+    .magic-veil {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+      pointer-events: none;
+    }
+
+    .state-locked .magic-veil {
+      background: radial-gradient(circle at 50% 40%, rgba(190, 24, 93, 0.35), rgba(20, 6, 22, 0.92) 78%);
+      opacity: 1;
+    }
+
+    .state-unlocked .magic-veil {
+      background: radial-gradient(circle at 50% 45%, rgba(253, 230, 138, 0.38), rgba(236, 72, 153, 0.45) 55%, rgba(24, 8, 32, 0.72) 100%);
+      opacity: 1;
+      animation: shimmerVeil 2.6s ease-in-out infinite;
+    }
+
+    .state-revealed .magic-veil {
+      opacity: 0;
+      transform: scale(1.18);
+    }
+
+    /* Borda SVG animada */
+    .heart-outline-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .heart-stroke {
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.4s ease, filter 0.4s ease;
+    }
+
+    .state-locked .heart-stroke {
+      stroke: url(#grad-locked);
+      filter: drop-shadow(0 0 6px rgba(244, 114, 182, 0.35));
+      animation: pulseLock 2.8s ease-in-out infinite;
+    }
+
+    .state-unlocked .heart-stroke {
+      stroke: url(#grad-unlocked);
+      stroke-width: 2.8;
+      filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.75));
+      animation: pulseGlow 1.8s ease-in-out infinite;
+    }
+
+    .state-revealed .heart-stroke {
+      stroke: url(#grad-revealed);
+      stroke-width: 2.4;
+      filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.65));
+    }
+
+    .cosmic-heart .heart-stroke {
+      stroke: url(#grad-cosmic);
+      stroke-width: 2.8;
+      filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.8));
+    }
+
+    /* Animações */
+    @keyframes pulseLock {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.6)); }
+      50% { filter: drop-shadow(0 0 18px rgba(249, 168, 212, 0.95)); }
+    }
+
+    @keyframes shimmerVeil {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.22); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.42s ease-in-out;
+    }
+
+    @keyframes floatParticle {
+      0% {
+        transform: translate(0, 0) scale(0.4) rotate(0deg);
+        opacity: 1;
+      }
+      70% {
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(var(--sc)) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    .particle-item {
+      position: fixed;
+      pointer-events: none;
+      animation: floatParticle var(--dur) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    /* Lightbox coração grande */
+    .lightbox-heart-frame {
+      width: min(86vw, 460px);
+      aspect-ratio: 1 / 0.94;
+      position: relative;
+      margin: 0 auto;
+    }
+
+    .lightbox-heart-frame .heart-clipped {
+      inset: 2%;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0714;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(244, 114, 182, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-pink-500/30 selection:text-pink-100">
+
+  <!-- Definições globais de SVG (clipPath do coração + gradientes) -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      <!-- ClipPath normalizado (0..1) em formato de coração simétrico e elegante -->
+      <clipPath id="heart-clip" clipPathUnits="objectBoundingBox">
+        <path d="M 0.5,0.94 C 0.48,0.92 0.04,0.64 0.04,0.32 C 0.04,0.14 0.18,0.03 0.33,0.03 C 0.42,0.03 0.47,0.08 0.5,0.14 C 0.53,0.08 0.58,0.03 0.67,0.03 C 0.82,0.03 0.96,0.14 0.96,0.32 C 0.96,0.64 0.52,0.92 0.5,0.94 Z" />
+      </clipPath>
+
+      <linearGradient id="grad-locked" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f472b6" stop-opacity="0.7" />
+        <stop offset="100%" stop-color="#a855f7" stop-opacity="0.55" />
+      </linearGradient>
+
+      <linearGradient id="grad-unlocked" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fde68a" />
+        <stop offset="50%" stop-color="#f472b6" />
+        <stop offset="100%" stop-color="#fbbf24" />
+      </linearGradient>
+
+      <linearGradient id="grad-revealed" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbcfe8" />
+        <stop offset="50%" stop-color="#ec4899" />
+        <stop offset="100%" stop-color="#fde68a" />
+      </linearGradient>
+
+      <linearGradient id="grad-cosmic" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fef08a" />
+        <stop offset="45%" stop-color="#f59e0b" />
+        <stop offset="100%" stop-color="#67e8f9" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Fundo de estrelas cintilantes -->
+  <canvas id="starfield"></canvas>
+
+  <!-- Camada de partículas animadas -->
+  <div id="particles-layer"></div>
+
+  <!-- Conteúdo Principal -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- Cabeçalho Romântico -->
+    <header class="text-center mb-8 sm:mb-10">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/15 border border-pink-300/25 text-pink-200 text-xs sm:text-sm font-medium mb-4 shadow-sm">
+        <span>✨</span>
+        <span>Um presente feito de memórias &amp; estrelas</span>
+        <span>✨</span>
+      </div>
+
+      <h1 class="font-script text-5xl sm:text-6xl md:text-7xl text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-rose-300 to-amber-200 drop-shadow-[0_4px_18px_rgba(236,72,153,0.35)] leading-tight py-1">
+        Nosso Universo em Corações
+      </h1>
+
+      <p class="mt-3 max-w-2xl mx-auto text-pink-100/80 text-sm sm:text-base leading-relaxed">
+        Cada coração guarda uma lembrança especial. Digite uma das nossas <strong class="text-amber-200">10 palavras-senha</strong> para desbloquear um coração — depois, <strong class="text-pink-200">toque nele</strong> para revelar a foto escondida.
+      </p>
+    </header>
+
+    <!-- Painel de Senha Principal + Progresso -->
+    <section class="glass-card rounded-3xl p-5 sm:p-7 mb-10 max-w-3xl mx-auto">
+      <form id="main-password-form" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div class="relative flex-1">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-pink-300/80 text-lg pointer-events-none">🔑</span>
+          <input
+            id="main-password-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Digite uma palavra-senha secreta..."
+            class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-black/35 border border-pink-300/30 text-pink-50 placeholder-pink-200/45 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/25 transition text-sm sm:text-base"
+          />
+        </div>
+        <button
+          type="submit"
+          class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white font-semibold shadow-lg shadow-pink-900/40 active:scale-95 transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+        >
+          <span>Desbloquear</span>
+          <span>💖</span>
+        </button>
+      </form>
+
+      <!-- Mensagem de feedback da barra principal -->
+      <div id="main-feedback" class="min-h-[24px] mt-2.5 text-center text-sm font-medium transition-all"></div>
+
+      <!-- Barra de progresso e contador -->
+      <div class="mt-4 pt-4 border-t border-pink-200/15">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+          <span class="text-pink-100/90 font-semibold flex items-center gap-1.5">
+            <span>💝</span>
+            <span id="progress-text">0 / 10 corações desbloqueados</span>
+          </span>
+          <span id="progress-percent" class="text-amber-200 font-bold">0%</span>
+        </div>
+
+        <div class="w-full h-3 rounded-full bg-black/40 border border-pink-300/20 overflow-hidden p-0.5">
+          <div
+            id="progress-bar"
+            class="h-full rounded-full bg-gradient-to-r from-pink-500 via-rose-400 to-amber-300 transition-all duration-700 ease-out shadow-[0_0_12px_rgba(244,114,182,0.8)]"
+            style="width: 0%"
+          ></div>
+        </div>
+
+        <!-- Lista de palavras já descobertas -->
+        <div class="mt-4">
+          <p class="text-xs uppercase tracking-wider text-pink-200/60 mb-2 font-semibold">Palavras descobertas:</p>
+          <div id="discovered-words" class="flex flex-wrap gap-2 min-h-[28px]">
+            <span class="text-xs text-pink-200/45 italic">Nenhuma palavra descoberta ainda... comece digitando acima ou tocando em um coração!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grade dos 10 Corações -->
+    <section aria-label="Galeria de Corações Secretos" class="mb-14">
+      <div id="hearts-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 sm:gap-7">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+    </section>
+
+    <!-- Seção Especial: Figura Bônus — O Céu de 29/09/2025 (NASA APOD) -->
+    <section id="bonus-section" class="glass-cosmic rounded-3xl p-6 sm:p-9 mb-12 relative overflow-hidden">
+      <!-- Brilho decorativo de fundo -->
+      <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-cyan-400/10 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/35 text-amber-200 text-xs sm:text-sm font-semibold mb-3">
+          <span>🌌</span>
+          <span>Figura Bônus Oficial da NASA</span>
+          <span>☄️</span>
+        </div>
+
+        <h2 class="font-serif-elegant text-2xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-cyan-200">
+          O Céu de 29/09/2025
+        </h2>
+
+        <p id="bonus-status-subtitle" class="mt-2 text-sm sm:text-base text-amber-100/80">
+          Desbloqueie todos os 10 corações acima para liberar o céu estrelado oficial da NASA deste dia inesquecível.
+        </p>
+
+        <!-- Grande Coração Cósmico -->
+        <div class="my-7 flex justify-center">
+          <div id="bonus-heart-container" class="w-full max-w-[340px]">
+            <!-- Renderizado dinamicamente via JS -->
+          </div>
+        </div>
+
+        <!-- Detalhes astronômicos (visíveis quando revelado ou desbloqueado) -->
+        <div id="bonus-info-box" class="hidden mt-5 text-left bg-black/35 border border-amber-300/25 rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="font-serif-elegant text-lg sm:text-xl text-amber-200 font-bold">
+              Two Camera Comets in One Sky
+            </h3>
+            <span class="text-xs px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 font-semibold">
+              NASA APOD • 29/09/2025
+            </span>
+          </div>
+
+          <p class="text-sm text-pink-100/85 leading-relaxed mb-4">
+            Em <strong>29 de setembro de 2025</strong>, a Foto Astronômica do Dia (APOD) da NASA registrou um raro encontro no céu estrelado: os cometas <strong class="text-emerald-300">C/2025 K1 (ATLAS)</strong> e <strong class="text-emerald-300">C/2025 R2 (SWAN / SWAN25B)</strong> aparecendo juntos no mesmo enquadramento, fotografados a partir da Ilha da Reunião, ambos exibindo comas esverdeadas e caudas iluminadas pelo Sol.
+          </p>
+
+          <p id="bonus-source-note" class="text-xs text-amber-200/70 mb-4 italic"></p>
+
+          <div class="flex flex-wrap gap-3">
+            <a
+              href="https://apod.nasa.gov/apod/ap250929.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 text-xs sm:text-sm font-semibold transition"
+            >
+              <span>🔭</span>
+              <span>Ver página oficial NASA APOD</span>
+            </a>
+            <a
+              href="https://science.nasa.gov/image-article/apod-2025-september-29-two-camera-comets-in-one-sky/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-300/35 text-cyan-100 text-xs sm:text-sm font-semibold transition"
+            >
+              <span>✨</span>
+              <span>Artigo na NASA Science</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rodapé discreto -->
+    <footer class="text-center pb-8 pt-2 border-t border-pink-200/10">
+      <p class="text-xs sm:text-sm text-pink-200/55 mb-3">
+        Feito com carinho para guardar cada pedacinho da nossa história 💖
+      </p>
+      <button
+        id="open-reset-modal-btn"
+        type="button"
+        class="text-xs text-pink-300/55 hover:text-pink-200 underline underline-offset-4 transition cursor-pointer"
+      >
+        Reiniciar progresso
+      </button>
+    </footer>
+  </div>
+
+  <!-- MODAL DE SENHA (ao clicar em um coração bloqueado) -->
+  <div id="password-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl w-full max-w-md p-6 sm:p-7 relative animate-fade-in">
+      <button
+        id="close-password-modal"
+        type="button"
+        aria-label="Fechar"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-pink-100 transition cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <div class="text-center mb-5">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-gradient-to-br from-pink-500/30 to-amber-400/30 border border-pink-300/40 flex items-center justify-center text-2xl shadow-inner">
+          🔒
+        </div>
+        <h3 id="modal-heart-title" class="font-serif-elegant text-2xl text-pink-100 font-bold">
+          Desbloquear Coração
+        </h3>
+        <p class="text-xs sm:text-sm text-pink-200/75 mt-1">
+          Digite qualquer uma das nossas palavras-senha ainda não usadas para abrir este coração.
+        </p>
+      </div>
+
+      <form id="modal-password-form" class="space-y-3">
+        <input
+          id="modal-password-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Sua palavra-senha..."
+          class="w-full px-4 py-3.5 rounded-2xl bg-black/40 border border-pink-300/35 text-pink-50 placeholder-pink-200/45 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/25 transition text-center text-base"
+        />
+        <div id="modal-feedback" class="min-h-[22px] text-center text-xs sm:text-sm font-medium"></div>
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-whi
